@@ -17,11 +17,13 @@
     return `<header class="page-intro"><p class="kicker">Private</p><h1>${esc(title)}</h1>${lead ? `<p class="lead">${esc(lead)}</p>` : ""}</header>`;
   }
 
-  function renderLogin(configured) {
+  function renderLogin(configured, totp) {
     main.innerHTML = intro("Sign in", "This part of the site is only for me.") + `
       <form class="private-login" id="loginForm">
         <label for="pw">Password</label>
         <input id="pw" name="password" type="password" autocomplete="current-password" required ${configured ? "" : "disabled"}>
+        ${totp ? `<label for="code">Code from your authenticator app</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>` : ""}
         <button class="button-primary" type="submit" ${configured ? "" : "disabled"}>Sign in</button>
         <p class="login-msg" id="loginMsg" role="status">${configured ? "" : "Sign-in isn't set up on this deployment yet."}</p>
       </form>`;
@@ -30,7 +32,7 @@
       e.preventDefault();
       const btn = form.querySelector("button");
       btn.disabled = true; $("loginMsg").textContent = "Signing in…";
-      const r = await json("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("pw").value }) });
+      const r = await json("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("pw").value, code: $("code") ? $("code").value : undefined }) });
       if (r.ok) return location.reload();
       $("loginMsg").textContent = r.body.error || "Sign-in failed.";
       btn.disabled = false; $("pw").select();
@@ -46,12 +48,46 @@
     if (b) b.onclick = async () => { await json("/api/auth/logout", { method: "POST" }); location.href = "/"; };
   }
 
-  function renderHome() {
+  function renderHome(totp) {
     main.innerHTML = intro("Private", "Pages only I can see.") + `
       <section class="private-grid">${PAGES.map(p => `
         <a class="work-card project-link" href="${p.href}"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><span class="text-link">Open</span></a>`).join("")}
+      </section>
+      <section class="chart-card security-card" id="twoStep">
+        <h2>Two-step sign-in</h2>
+        ${totp ? `<p class="chart-sub"><span class="status-on">✓ On.</span> Signing in needs your password and a code from your authenticator app.</p>`
+               : `<p class="chart-sub"><span class="status-off">Off.</span> Add a code from an authenticator app (Google Authenticator, 1Password, Authy) so a password alone can't open this area.</p>
+                  <button class="button-primary" id="startTotp" type="button">Set up</button>`}
       </section>${signOutButton()}`;
     wireSignOut();
+    const start = $("startTotp");
+    if (start) start.onclick = startTotpSetup;
+  }
+
+  async function startTotpSetup() {
+    const box = $("twoStep");
+    const r = await json("/api/auth/totp-setup");
+    if (!r.ok) { box.insertAdjacentHTML("beforeend", `<p class="login-msg">Couldn't start setup.</p>`); return; }
+    const { secret, uri } = r.body;
+    const pretty = secret.match(/.{1,4}/g).join(" ");
+    box.innerHTML = `<h2>Two-step sign-in</h2>
+      <ol class="setup-steps">
+        <li><p><strong>Add this site to your authenticator app.</strong> On this phone, tap the button. Otherwise, choose "enter a setup key" in the app and type the key.</p>
+          <a class="button-secondary" href="${esc(uri)}">Open in authenticator app</a>
+          <p class="setup-key"><span>Setup key</span><code id="totpKey">${esc(pretty)}</code><button type="button" class="copy-btn" id="copyKey">Copy</button></p></li>
+        <li><p><strong>Enter the 6-digit code the app shows</strong> to confirm it's working.</p>
+          <form id="totpCheck" class="inline-form"><input id="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required><button class="button-primary" type="submit">Check</button></form>
+          <p class="login-msg" id="totpMsg" role="status"></p></li>
+        <li id="finalStep" hidden><p><strong>Turn it on in Vercel.</strong> Open your project → Settings → Environment Variables. Add <code>TOTP_SECRET</code> for Production with the setup key above as its value, mark it Sensitive, then redeploy. From then on, signing in asks for a code.</p></li>
+      </ol>
+      <p class="chart-note">Keep the setup key somewhere safe, like your password manager. It is shown only here and isn't stored until you add it in Vercel.</p>`;
+    $("copyKey").onclick = () => navigator.clipboard?.writeText(secret).then(() => { $("copyKey").textContent = "Copied"; });
+    $("totpCheck").addEventListener("submit", async e => {
+      e.preventDefault();
+      const v = await json("/api/auth/totp-setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, code: $("totpCode").value }) });
+      if (v.ok && v.body.ok) { $("totpMsg").textContent = "✓ The code matches. One last step:"; $("finalStep").hidden = false; }
+      else $("totpMsg").textContent = "That code doesn't match. Check the app's clock and try the newest code.";
+    });
   }
 
   // ---------- Investment returns ----------
@@ -189,8 +225,8 @@
   }
 
   json("/api/auth/session").then(r => {
-    if (!r.ok || !r.body.signedIn) { document.cookie = "ad_signed_in=; Path=/; Max-Age=0"; return renderLogin(r.body.configured !== false); }
+    if (!r.ok || !r.body.signedIn) { document.cookie = "ad_signed_in=; Path=/; Max-Age=0"; return renderLogin(r.body.configured !== false, r.body.totp); }
     if (page === "me-investments") return renderInvestments();
-    return renderHome();
+    return renderHome(r.body.totp);
   }).catch(() => { main.innerHTML = intro("Private", "Couldn't reach the server. Please refresh."); });
 })();

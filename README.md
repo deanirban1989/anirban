@@ -55,3 +55,11 @@ Everything is public except `/me/`, which only the owner can see.
 - **Private data never goes in this repo** (the repo is public). Each dataset is a JSON string in a *sensitive* Vercel environment variable named `PRIVATE_DATASET_<NAME>`, served only to a signed-in owner by `api/private/data.js`.
 - **Adding a private page:** create the `PRIVATE_DATASET_...` variable in Vercel, add `me/<page>/index.html` (copy `me/investments/index.html` and change `data-page`), add a renderer and a `PAGES` entry in `js/private.js`, and register the name in `lib/private-data.js` if needed.
 - Private pages send `noindex` and `no-store` headers and are excluded in `robots.txt`.
+- **Two-step sign-in:** once signed in, open `/me/` → *Two-step sign-in* → *Set up*. After the app check passes, add `TOTP_SECRET` (the setup key) in Vercel for Production and redeploy. Sign-in then needs password + 6-digit code.
+- **Lockout:** 5 failed sign-ins from one IP in 15 minutes blocks that IP for the rest of the window (`lib/lockout.js`, Supabase table `signin_failures`, reached only through two security-definer functions).
+
+## Upkeep
+
+- `api/keepalive.js` runs daily via Vercel Cron so the Supabase project behind My Views doesn't pause.
+- Fonts are self-hosted: `fonts/InterVariable-latin.woff2` (Latin subset of Inter, SIL Open Font License, see `fonts/Inter-LICENSE.txt`).
+- `og.png` is the link preview image; `favicon.ico` and `apple-touch-icon.png` are the tab and home-screen icons.
