@@ -1,19 +1,34 @@
-(()=>{"use strict";const $=id=>document.getElementById(id),page=document.body.dataset.page;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const clean=s=>String(s??"").replace(/<[^>]*>/g,"");const nav=[["home","/","Home"],["work","/work/","Security"],["investments","/investments/","Investments"],["views","/views/","My Views"],["about","/about/","About"],["career","/career/","Career"]];function grcosFeature() {
+(()=>{"use strict";const $=id=>document.getElementById(id),page=document.body.dataset.page;const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const clean=s=>String(s??"").replace(/<[^>]*>/g,"");const nav=[["home","/","Home"],["work","/work/","Security"],["investments","/investments/","Investments"],["views","/views/","My Views"],["about","/about/","About"],["career","/career/","Career"]];if(/(?:^|; )ad_signed_in=1/.test(document.cookie)||(page||"").startsWith("me"))nav.push(["me","/me/","Private"]);function grcosFeature() {
   return `
-    <a class="demo-feature" href="https://grc-os.dev/">
+    <section class="demo-feature" aria-labelledby="grcosTitle">
       <div class="demo-feature-copy">
         <p class="kicker">grcOS</p>
-        <h2>Run risk and compliance in one place.</h2>
+        <h2 id="grcosTitle">Run risk and compliance in one place.</h2>
         <p>grcOS connects controls, risks, vendors, and exceptions so security teams can see what needs action and who owns it.</p>
-        <span class="demo-feature-link">Visit grcOS</span>
+        <div class="demo-feature-links">
+          <a class="button-primary" href="https://grc-os.dev/">Visit grcOS</a>
+          <a class="demo-feature-link" href="/demo/access-review/">Try the access review demo</a>
+        </div>
       </div>
-      <figure class="workflow-cover demo-cover">
-        <figcaption>Access review workflow</figcaption>
-        <strong>From access inventory to audit evidence</strong>
-        <div class="workflow-track"><span>Review access</span><span>Record decision</span><span>Verify removal</span></div>
+      <figure class="product-mock">
+        <a class="product-window" href="/demo/access-review/" aria-label="Open the interactive access review demo">
+          <div class="product-bar"><span></span><span></span><span></span><strong>grcOS · Access review</strong></div>
+          <div class="product-body">
+            <div class="product-head"><div><b>Production systems</b><small>Owner review · Q4</small></div><small>2 of 3 reviewed</small></div>
+            <div class="product-progress"><i></i></div>
+            <ul class="product-rows">
+              <li><span class="avatar">MC</span><div><b>Maya Chen</b><small>Source control · Repository maintainer</small></div><em class="tag keep">Keep</em></li>
+              <li><span class="avatar">JP</span><div><b>Jordan Patel</b><small>Analytics warehouse · Sensitive dataset reader</small></div><em class="tag remove">Remove</em></li>
+              <li><span class="avatar">SR</span><div><b>Sam Rivera</b><small>Support portal · Workspace administrator</small></div><em class="tag pending">Pending</em></li>
+            </ul>
+            <div class="product-foot"><span class="dot"></span>Evidence recorded · removal ticket opened</div>
+          </div>
+        </a>
+        <figcaption>Sample data from the interactive demo</figcaption>
       </figure>
-    </a>`;
+    </section>`;
 }
+
 
 function caseStudyCovers() {
   return `
@@ -38,15 +53,28 @@ function caseStudyCovers() {
 function home(data, link) {
   return `
     <section class="home-hero">
-      <p class="kicker">Founder · Security leader · Investor</p>
-      <h1>${esc(data.name)}</h1>
-      <p class="lead">I build security software, lead security programs, and invest with a long-term perspective.</p>
-      <p class="bio-summary">I founded grcOS to make risk and compliance easier to run. At Replit, I lead GRC Engineering. Before that, I led risk management and control assurance at Uber.</p>
-      <div class="actions">
-        ${link("https://grc-os.dev/", "Visit grcOS", "button-primary")}
-        ${link("/about/", "More about me", "button-secondary")}
-        ${link("#siteFooter", "Get in touch", "button-secondary")}
+      <div class="hero-copy">
+        <p class="kicker">Founder · Security leader · Investor</p>
+        <h1>${esc(data.name)}</h1>
+        <p class="lead">I build security software, lead security programs, and invest with a long-term perspective.</p>
+        <p class="bio-summary">I founded grcOS to make risk and compliance easier to run. At Replit, I lead GRC Engineering. Before that, I led risk management and control assurance at Uber.</p>
+        <div class="actions">
+          ${link("#siteFooter", "Get in touch", "button-primary")}
+          ${link("/about/", "More about me", "button-secondary")}
+        </div>
       </div>
+      <aside class="proof-panel" aria-label="Track record">
+        <p class="proof-label">Track record</p>
+        <dl class="proof-stats">
+          <div><dt>years in security and risk</dt><dd>14+</dd></div>
+          <div><dt>smaller security issue backlog at Uber</dt><dd>70%</dd></div>
+          <div><dt>vendors under security oversight</dt><dd>23k+</dd></div>
+          <div><dt>less audit prep effort</dt><dd>40%</dd></div>
+        </dl>
+        <p class="proof-label">Experience</p>
+        <ul class="proof-orgs"><li>Replit</li><li>Uber</li><li>KPMG</li><li>Deloitte</li></ul>
+        <p class="proof-cert"><span aria-hidden="true">✓</span> CISSP certified</p>
+      </aside>
     </section>
     ${grcosFeature()}
     <section class="home-section" aria-labelledby="explore">
@@ -54,8 +82,8 @@ function home(data, link) {
       <div class="work-grid identity-grid">
         <article class="work-card project-link">
           <h3>Build</h3>
-          <p>grcOS brings controls, risks, vendors, and exceptions into a single workspace.</p>
-          <a class="text-link" href="https://grc-os.dev/">Visit grcOS</a>
+          <p>I design tools that turn access reviews, risks, and exceptions into clear owner decisions.</p>
+          ${link("/demo/access-review/", "Try the demo")}
         </article>
         <article class="work-card project-link">
           <h3>Lead security</h3>
@@ -69,10 +97,19 @@ function home(data, link) {
         </article>
       </div>
     </section>
-    <section class="home-section">
-      <div class="section-heading"><h2>My Views</h2>${link("/views/", "Read my views")}</div>
-      <div class="work-card article-preview"><p class="kicker">Security</p><h2><a href="/views/?article=why-access-reviews-still-take-so-long">Why access reviews still take so long</a></h2><p>How to give application owners the context to decide who still needs access.</p></div>
+    <section class="home-section" aria-labelledby="viewsTitle">
+      <div class="section-heading"><h2 id="viewsTitle">My Views</h2>${link("/views/", "Read my views")}</div>
+      <div class="views-grid" id="homeViews"><article class="work-card article-preview"><p class="kicker">Security</p><h3><a href="/views/?article=why-access-reviews-still-take-so-long">Why access reviews still take so long</a></h3><p>How to give application owners the context to decide who still needs access.</p></article></div>
     </section>`;
+}
+
+function loadHomeViews() {
+  const box = $("homeViews");
+  if (!box) return;
+  fetch("/api/views").then(r => r.ok ? r.json() : []).then(list => {
+    if (!Array.isArray(list) || list.length < 2) return;
+    box.innerHTML = list.slice(0, 3).map(a => '<article class="work-card article-preview"><p class="kicker">' + esc(a.topic || "Essay") + '</p><h3><a href="/views/?article=' + encodeURIComponent(a.slug) + '">' + esc(a.title) + '</a></h3><p>' + esc(a.summary || "") + '</p></article>').join("");
+  }).catch(() => {});
 }
 
 function renderFooter(data) {
@@ -93,10 +130,10 @@ function renderFooter(data) {
     </div>`;
 }
 
-function init(d){renderFooter(d);if(!page)return;$("siteHeader").innerHTML='<nav class="site-nav shell"><a class="wordmark" href="/"><span class="monogram">AD</span><span class="brand-name">'+esc(d.name)+'</span></a><button id="menuToggle" class="menu-toggle" aria-controls="navItems" aria-label="Toggle navigation" aria-expanded="false">Menu</button><div class="nav-items" id="navItems">'+nav.map(([id,url,label])=>'<a '+(page===id?'aria-current="page"':'')+' href="'+url+'">'+label+'</a>').join("")+'</div></nav>';$("menuToggle").onclick=()=>{const open=$("navItems").classList.toggle("is-open");$("menuToggle").setAttribute("aria-expanded",String(open))};const exp=d.experience||[],ach=d.achievements||[];const link=(url,label,cls="text-link")=>'<a class="'+cls+'" href="'+url+'">'+label+'</a>';const intro=(kicker,title,desc)=>'<header class="page-intro"><p class="kicker">'+kicker+'</p><h1>'+title+'</h1><p class="lead">'+desc+'</p></header>';const job=j=>'<article class="career-row"><div><p class="eyeline">'+esc(j.date)+'</p><h2>'+esc(j.org)+'</h2><p class="job-role">'+esc(j.role)+'</p></div><ul>'+j.bullets.map(b=>'<li>'+esc(clean(b))+'</li>').join("")+'</ul></article>';const detailLink=a=>a.title.includes("Risk Central")?"/work/risk-central/":a.title.includes("access reviews")?"/work/access-reviews/":null;const card=a=>'<article class="work-card case-study"><p class="case-category">'+esc(a.category||"Selected work")+'</p><h2>'+esc(a.title)+'</h2><p class="case-status">'+esc(a.status||"")+'</p><div class="case-detail"><strong>The challenge</strong><p>'+esc(a.context||"")+'</p></div><div class="case-detail"><strong>What I did</strong><p>'+esc(a.action||"")+'</p></div><div class="case-detail"><strong>Outcome</strong><p>'+esc(a.impact||a.text||"")+'</p></div>'+(detailLink(a)?'<a class="text-link case-link" href="'+detailLink(a)+'">Read case study</a>':'')+'</article>';let out="";switch(page){case"home":out=home(d,link);break;case"about":out=intro("ABOUT ME","About Anirban De","I’m a founder, security leader, and investor based in the San Francisco Bay Area.")+'<section class="reading"><h2>What drives my work</h2><p>I founded <a class="text-link" href="https://grc-os.dev/">grcOS</a> to give security teams one place to run risk and compliance. My work at Replit and Uber has focused on turning enterprise security requirements into tools teams can use every day.</p><p>'+esc(clean(d.about))+'</p><p>I’ve spent more than 14 years working with teams that need to balance speed, security and trust. I enjoy translating technical challenges into clear decisions and building systems that make the right thing easier to do.</p><h2>How I approach problems</h2><p>Start with the people affected. Understand what is getting in their way. Build something useful, measure whether it helps, and keep improving it.</p>'+link("/work/","See examples of my work")+'</section>';break;case"work":out=intro("SELECTED WORK","Security","Case studies and outcomes from building security programs and software at Replit and Uber.")+caseStudyCovers()+'<section class="work-grid work-index">'+ach.map(card).join("")+'</section><section class="closing"><h2>Interested in building something better?</h2>'+link("#siteFooter","Let's connect","button-primary")+'</section>';break;case"career":out=intro("CAREER","Where I’ve worked.","My path has taken me from consulting to leading security programs and building tools that make them work better.")+
+function init(d){renderFooter(d);if(!page)return;$("siteHeader").innerHTML='<nav class="site-nav shell"><a class="wordmark" href="/"><span class="monogram">AD</span><span class="brand-name">'+esc(d.name)+'</span></a><button id="menuToggle" class="menu-toggle" aria-controls="navItems" aria-label="Toggle navigation" aria-expanded="false">Menu</button><div class="nav-items" id="navItems">'+nav.map(([id,url,label])=>'<a '+((page===id||(id==="me"&&(page||"").startsWith("me")))?'aria-current="page"':'')+' href="'+url+'">'+label+'</a>').join("")+'</div></nav>';$("menuToggle").onclick=()=>{const open=$("navItems").classList.toggle("is-open");$("menuToggle").setAttribute("aria-expanded",String(open))};const exp=d.experience||[],ach=d.achievements||[];const link=(url,label,cls="text-link")=>'<a class="'+cls+'" href="'+url+'">'+label+'</a>';const intro=(kicker,title,desc)=>'<header class="page-intro"><p class="kicker">'+kicker+'</p><h1>'+title+'</h1><p class="lead">'+desc+'</p></header>';const job=j=>'<article class="career-row"><div><p class="eyeline">'+esc(j.date)+'</p><h2>'+esc(j.org)+'</h2><p class="job-role">'+esc(j.role)+'</p></div><ul>'+j.bullets.map(b=>'<li>'+esc(clean(b))+'</li>').join("")+'</ul></article>';const detailLink=a=>a.title.includes("Risk Central")?"/work/risk-central/":a.title.includes("access reviews")?"/work/access-reviews/":null;const card=a=>'<article class="work-card case-study"><p class="case-category">'+esc(a.category||"Selected work")+'</p><h2>'+esc(a.title)+'</h2><p class="case-status">'+esc(a.status||"")+'</p><div class="case-detail"><strong>The challenge</strong><p>'+esc(a.context||"")+'</p></div><div class="case-detail"><strong>What I did</strong><p>'+esc(a.action||"")+'</p></div><div class="case-detail"><strong>Outcome</strong><p>'+esc(a.impact||a.text||"")+'</p></div>'+(detailLink(a)?'<a class="text-link case-link" href="'+detailLink(a)+'">Read case study</a>':'')+'</article>';let out="";switch(page){case"home":out=home(d,link);break;case"about":out=intro("ABOUT ME","About Anirban De","I’m a founder, security leader, and investor based in the San Francisco Bay Area.")+'<section class="reading"><h2>What drives my work</h2><p>I founded <a class="text-link" href="https://grc-os.dev/">grcOS</a> to give security teams one place to run risk and compliance. My work at Replit and Uber has focused on turning enterprise security requirements into tools teams can use every day.</p><p>'+esc(clean(d.about))+'</p><p>I’ve spent more than 14 years working with teams that need to balance speed, security and trust. I enjoy translating technical challenges into clear decisions and building systems that make the right thing easier to do.</p><h2>How I approach problems</h2><p>Start with the people affected. Understand what is getting in their way. Build something useful, measure whether it helps, and keep improving it.</p>'+link("/work/","See examples of my work")+'</section>';break;case"work":out=intro("SELECTED WORK","Security","Case studies and outcomes from building security programs and software at Replit and Uber.")+caseStudyCovers()+'<section class="work-grid work-index">'+ach.map(card).join("")+'</section><section class="closing"><h2>Interested in building something better?</h2>'+link("#siteFooter","Let's connect","button-primary")+'</section>';break;case"career":out=intro("CAREER","Where I’ve worked.","My path has taken me from consulting to leading security programs and building tools that make them work better.")+
   '<section class="career-list" aria-label="Professional experience">'+exp.map(job).join("")+'</section>'+
   '<section class="expertise"><h2>Areas of expertise</h2><div class="pill-list">'+
-  (d.skills||[]).map(skill=>'<span>'+esc(skill)+'</span>').join("")+'</div></section>';break;} $("pageContent").innerHTML=out;
+  (d.skills||[]).map(skill=>'<span>'+esc(skill)+'</span>').join("")+'</div></section>';break;} if(!page.startsWith("me"))$("pageContent").innerHTML=out;if(page==="home")loadHomeViews();
   if (window.location.hash === "#siteFooter") $("siteFooter").scrollIntoView();
 
 }const mount = page === "investments" ? () => import("/js/investments.mjs").then(module => module.mountInvestments({ $, esc }))

@@ -9,10 +9,10 @@
 .demo-fields { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
 .demo-fields dt { color: var(--muted); }
 .demo-fields dd { margin: 0; font-weight: 650; }
-.demo-context { margin: 22px 0; border-left: 3px solid var(--teal); padding: 10px 14px; background: var(--soft); }
+.demo-context { margin: 22px 0; border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--soft); }
 .demo-actions:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; }
 .demo-card button { font-family: inherit; cursor: pointer; }
-.demo-card button.button-primary { border: 1px solid var(--teal); }
+.demo-card button.button-primary { border: 1px solid var(--accent); }
 .demo-card button.button-secondary { background: var(--paper); color: var(--ink); }
 .demo-card button.button-secondary:hover { background: var(--soft); }
 .demo-reset { margin-top: 14px; }

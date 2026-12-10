@@ -46,3 +46,12 @@ Then open http://localhost:8000.
 ## Deploy
 
 Hosted on Vercel, auto-deploying from the `claude/personal-portfolio-site-0nac31` branch, with `anirbande.com` pointed at it as the custom domain.
+
+## Public and private parts
+
+Everything is public except `/me/`, which only the owner can see.
+
+- **Sign-in:** `/me/` shows a password form. The password is `PRIVATE_PASSWORD` if set, otherwise `ADMIN_SECRET`. A successful sign-in sets a signed, HttpOnly cookie for 14 days (`lib/auth.js`, `api/auth/*`).
+- **Private data never goes in this repo** (the repo is public). Each dataset is a JSON string in a *sensitive* Vercel environment variable named `PRIVATE_DATASET_<NAME>`, served only to a signed-in owner by `api/private/data.js`.
+- **Adding a private page:** create the `PRIVATE_DATASET_...` variable in Vercel, add `me/<page>/index.html` (copy `me/investments/index.html` and change `data-page`), add a renderer and a `PAGES` entry in `js/private.js`, and register the name in `lib/private-data.js` if needed.
+- Private pages send `noindex` and `no-store` headers and are excluded in `robots.txt`.
